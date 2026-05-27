@@ -1,0 +1,148 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ────────────────────────────────────────────────────────────
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isSaasAdmin() {
+      return isAuth() &&
+        exists(/databases/$(database)/documents/saas_admins/$(request.auth.uid));
+    }
+
+    function getUserAgencyId() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.agency_id;
+    }
+
+    function sameAgency() {
+      return isAuth() && (
+        (resource != null && resource.data.agency_id == getUserAgencyId()) ||
+        (request.resource != null && request.resource.data.agency_id == getUserAgencyId())
+      );
+    }
+
+    // ── SaaS Admins ─────────────────────────────────────────────────────────
+    match /saas_admins/{uid} {
+      allow read: if isAuth() && request.auth.uid == uid;
+      allow write: if false; // Création uniquement via Admin SDK
+    }
+
+    // ── Agencies ────────────────────────────────────────────────────────────
+    match /agencies/{agencyId} {
+      allow read, write: if isSaasAdmin();
+    }
+
+    // ── Plans (lecture publique pour landing page & signup) ─────────────────
+    match /plans/{planId} {
+      allow read: if true;
+      allow write: if isSaasAdmin();
+    }
+
+    // ── Subscriptions ───────────────────────────────────────────────────────
+    match /subscriptions/{subId} {
+      allow read: if isSaasAdmin() ||
+        (isAuth() && resource.data.agency_id == getUserAgencyId());
+      allow write: if isSaasAdmin();
+    }
+
+    // ── Invoices ────────────────────────────────────────────────────────────
+    match /invoices/{invoiceId} {
+      allow read: if isSaasAdmin() ||
+        (isAuth() && resource.data.agency_id == getUserAgencyId());
+      allow write: if isSaasAdmin();
+    }
+
+    // ── Agency requests (inscription publique) ──────────────────────────────
+    match /agency_requests/{reqId} {
+      allow create: if true;
+      allow read, update, delete: if isSaasAdmin();
+    }
+
+    // ── Users ───────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isAuth() && (
+        isSaasAdmin() ||
+        request.auth.uid == userId ||
+        (resource.data.agency_id != null && resource.data.agency_id == getUserAgencyId())
+      );
+      allow update: if isAuth() && (request.auth.uid == userId || isSaasAdmin());
+      allow create, delete: if isSaasAdmin();
+    }
+
+    // ── Clients ─────────────────────────────────────────────────────────────
+    match /clients/{docId} {
+      allow read, write: if isAuth() && (isSaasAdmin() || sameAgency());
+    }
+
+    // ── Tasks ───────────────────────────────────────────────────────────────
+    match /tasks/{docId} {
+      allow read, write: if isAuth() && (isSaasAdmin() || sameAgency());
+    }
+
+    // ── Calendar events (nom réel de la collection) ──────────────────────────
+    match /calendar_events/{docId} {
+      allow read, write: if isAuth() && (isSaasAdmin() || sameAgency());
+    }
+
+    // ── Editorial posts ─────────────────────────────────────────────────────
+    match /editorial_posts/{docId} {
+      allow read, write: if isAuth() && (isSaasAdmin() || sameAgency());
+    }
+
+    // ── Production posts ────────────────────────────────────────────────────
+    match /production_posts/{docId} {
+      allow read, write: if isAuth() && (isSaasAdmin() || sameAgency());
+    }
+
+    // ── Note sessions ───────────────────────────────────────────────────────
+    match /note_sessions/{sessionId} {
+      allow read, write: if isAuth() && (isSaasAdmin() || sameAgency());
+      match /notes/{noteId} {
+        allow read, write: if isAuth();
+      }
+    }
+
+    // ── Chats ───────────────────────────────────────────────────────────────
+    match /chats/{chatId} {
+      allow read, write: if isAuth() && (
+        isSaasAdmin() ||
+        (resource != null && request.auth.uid in resource.data.participants) ||
+        (request.resource != null && request.auth.uid in request.resource.data.participants)
+      );
+      match /messages/{msgId} {
+        allow read, write: if isAuth() &&
+          request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+      }
+    }
+
+    // ── Notifications ───────────────────────────────────────────────────────
+    match /notifications/{notifId} {
+      // N'importe quel user authentifié peut CRÉER une notif pour quelqu'un d'autre
+      // (ex : notifyAgency écrit pour tous les membres de l'agence)
+      allow create: if isAuth();
+      // Lecture / mise à jour / suppression : uniquement le destinataire ou saas_admin
+      allow read, update, delete: if isAuth() && (
+        isSaasAdmin() ||
+        resource.data.user_id == request.auth.uid
+      );
+    }
+
+    // ── Notification locks ──────────────────────────────────────────────────
+    match /notification_locks/{lockId} {
+      allow read, write: if isAuth();
+    }
+
+    // ── Settings ────────────────────────────────────────────────────────────
+    match /settings/{docId} {
+      allow read: if isAuth();
+      allow write: if isAuth();
+    }
+
+    // ── Fallback ────────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if isAuth();
+    }
+  }
+}

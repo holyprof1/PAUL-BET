@@ -1,0 +1,128 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "note_sessions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id", "order": "ASCENDING" },
+        { "fieldPath": "date",      "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "editorial_posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id", "order": "ASCENDING" },
+        { "fieldPath": "month",     "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "editorial_posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id",  "order": "ASCENDING" },
+        { "fieldPath": "post_date",  "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "editorial_posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id",  "order": "ASCENDING" },
+        { "fieldPath": "client_id",  "order": "ASCENDING" },
+        { "fieldPath": "month",      "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "production_posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id",  "order": "ASCENDING" },
+        { "fieldPath": "post_date",  "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "production_posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id",       "order": "ASCENDING" },
+        { "fieldPath": "editorial_post_id","order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "tasks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id", "order": "ASCENDING" },
+        { "fieldPath": "due_date",  "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "tasks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id", "order": "ASCENDING" },
+        { "fieldPath": "status",    "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "tasks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "due_date",   "order": "ASCENDING" },
+        { "fieldPath": "status",     "arrayConfig": "CONTAINS" },
+        { "fieldPath": "alarm_sent", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "production_posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "deadline",          "order": "ASCENDING" },
+        { "fieldPath": "production_status", "arrayConfig": "CONTAINS" }
+      ]
+    },
+    {
+      "collectionGroup": "production_posts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "deadline",          "order": "ASCENDING" },
+        { "fieldPath": "production_status", "order": "ASCENDING" },
+        { "fieldPath": "responsible_prod",  "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "calendar_events",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id", "order": "ASCENDING" },
+        { "fieldPath": "start",     "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "notifications",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "user_id",    "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "subscriptions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status",   "order": "ASCENDING" },
+        { "fieldPath": "end_date", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "invoices",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agency_id",  "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
