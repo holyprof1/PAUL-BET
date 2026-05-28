@@ -29,9 +29,8 @@ export default function LoginPage() {
       try {
         const saasDoc = await getDoc(doc(db, COLLECTIONS.SAAS_ADMINS, cred.user.uid))
         isSaasAdmin = saasDoc.exists()
-        console.log('[login] uid:', cred.user.uid, '| saasDoc.exists:', isSaasAdmin)
       } catch (err) {
-        console.error('[login] Erreur lecture saas_admins:', err)
+        if (process.env.NODE_ENV === 'development') console.error('[login] Erreur lecture saas_admins:', err)
       }
 
       if (isSaasAdmin) {
